@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Kanban — Tarefas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="m-0">Quadro Kanban</h3>
+  <a class="btn btn-success btn-sm" href="{% url 'task_create' %}">+ Nova tarefa</a>
+</div>
+
+<div class="row g-3">
+  <!-- PENDENTE -->
+  <div class="col-12 col-md-4">
+    <div class="kanban-col-wrapper">
+      <div class="kanban-col-header">
+        <span class="dot dot-warning"></span>
+        <span class="title">Pendente</span>
+        <span id="count-pendente" class="pill">{{ contagens.pendente }}</span>
+      </div>
+      <div class="kanban-col body-warning"
+           data-status="pendente"
+           ondragover="event.preventDefault()"
+           ondrop="handleDrop(event)">
+        {% for t in pendente %}
+          <div class="task-card border-warning"
+               draggable="true"
+               ondragstart="handleDragStart(event)"
+               ondragend="handleDragEnd(event)"
+               data-id="{{ t.id }}">
+            <div class="task-inner">
+              <div class="kanban-title" title="{{ t.titulo }}">{{ t.titulo }}</div>
+              <div class="meta">
+                {% if t.responsavel %}
+                  <span class="chip">@{{ t.responsavel.username }}</span>
+                {% endif %}
+                <span class="sep">•</span>
+                <span class="time">{{ t.atualizado_em|date:"d/m H:i" }}</span>
+                {% if t.prazo %}
+                  <span class="sep">•</span>
+                  <span class="due">🗓 {{ t.prazo|date:"d/m" }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty">Sem tarefas.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ANDAMENTO -->
+  <div class="col-12 col-md-4">
+    <div class="kanban-col-wrapper">
+      <div class="kanban-col-header">
+        <span class="dot dot-primary"></span>
+        <span class="title">Em andamento</span>
+        <span id="count-andamento" class="pill">{{ contagens.andamento }}</span>
+      </div>
+      <div class="kanban-col body-primary"
+           data-status="andamento"
+           ondragover="event.preventDefault()"
+           ondrop="handleDrop(event)">
+        {% for t in andamento %}
+          <div class="task-card border-primary"
+               draggable="true"
+               ondragstart="handleDragStart(event)"
+               ondragend="handleDragEnd(event)"
+               data-id="{{ t.id }}">
+            <div class="task-inner">
+              <div class="kanban-title" title="{{ t.titulo }}">{{ t.titulo }}</div>
+              <div class="meta">
+                {% if t.responsavel %}
+                  <span class="chip">@{{ t.responsavel.username }}</span>
+                {% endif %}
+                <span class="sep">•</span>
+                <span class="time">{{ t.atualizado_em|date:"d/m H:i" }}</span>
+                {% if t.prazo %}
+                  <span class="sep">•</span>
+                  <span class="due">🗓 {{ t.prazo|date:"d/m" }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty">Sem tarefas.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCLUÍDA -->
+  <div class="col-12 col-md-4">
+    <div class="kanban-col-wrapper">
+      <div class="kanban-col-header">
+        <span class="dot dot-success"></span>
+        <span class="title">Concluída</span>
+        <span id="count-concluida" class="pill">{{ contagens.concluida }}</span>
+      </div>
+      <div class="kanban-col body-success"
+           data-status="concluida"
+           ondragover="event.preventDefault()"
+           ondrop="handleDrop(event)">
+        {% for t in concluida %}
+          <div class="task-card border-success"
+               draggable="true"
+               ondragstart="handleDragStart(event)"
+               ondragend="handleDragEnd(event)"
+               data-id="{{ t.id }}">
+            <div class="task-inner">
+              <div class="kanban-title" title="{{ t.titulo }}">{{ t.titulo }}</div>
+              <div class="meta">
+                {% if t.responsavel %}
+                  <span class="chip">@{{ t.responsavel.username }}</span>
+                {% endif %}
+                <span class="sep">•</span>
+                <span class="time">{{ t.atualizado_em|date:"d/m H:i" }}</span>
+                {% if t.prazo %}
+                  <span class="sep">•</span>
+                  <span class="due">🗓 {{ t.prazo|date:"d/m" }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="empty">Sem tarefas.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .body-warning { background: linear-gradient(180deg,#2b2f34 0%, #2b2f34 60%, #2b2f3400 100%); }
+  .body-primary  { background: linear-gradient(180deg,#2b2e3a 0%, #2b2e3a 60%, #2b2e3a00 100%); }
+  .body-success  { background: linear-gradient(180deg,#2a3430 0%, #2a3430 60%, #2a343000 100%); }
+
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; margin-right:.5rem; }
+  .dot-warning{ background:#ffc107; }
+  .dot-primary{ background:#0d6efd; }
+  .dot-success{ background:#198754; }
+
+  .kanban-col-wrapper { background:#3a3f46; border-radius:12px; box-shadow:0 10px 20px #0003; }
+  .kanban-col-header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.75rem 1rem; border-bottom:1px dashed #00000033;
+    border-top-left-radius:12px; border-top-right-radius:12px;
+    background: #2a2f35;
+  }
+  .kanban-col-header .title{ font-weight:600; letter-spacing:.2px; }
+  .pill{
+    background:#111; color:#eee; font-weight:700; font-size:.75rem; padding:.25rem .55rem;
+    border-radius:999px; min-width:28px; text-align:center;
+  }
+
+  .kanban-col{
+    min-height: 62vh;
+    padding: .75rem;
+    border-bottom-left-radius:12px; border-bottom-right-radius:12px;
+    transition: outline .15s ease;
+  }
+  .kanban-col.dragover{ outline: 2px dashed #0d6efd; outline-offset: -6px; }
+
+  .task-card{
+    background:#1b1f24;
+    border:1px solid #00000066;
+    border-left-width:4px;
+    border-radius:10px;
+    margin-bottom:.6rem;
+    box-shadow: 0 6px 14px #0006;
+    cursor: grab;
+    transition: transform .08s ease, box-shadow .2s ease, background .2s;
+  }
+  .task-card:hover{ transform: translateY(-1px); box-shadow:0 10px 20px #0008; background:#1e2329; }
+  .task-card:active{ cursor:grabbing; }
+
+  .border-warning{ border-left-color:#ffc107 !important; }
+  .border-primary{ border-left-color:#0d6efd !important; }
+  .border-success{ border-left-color:#198754 !important; }
+
+  .task-inner{ padding:.65rem .75rem; }
+  .kanban-title{
+    font-weight:700; font-size: .95rem; margin-bottom: .15rem;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+    overflow:hidden; line-height:1.25rem;
+  }
+  .meta{ font-size:.8rem; color:#9aa4af; display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+  .chip{
+    background:#0e1116; border:1px solid #2a2f35; color:#d5dbe3;
+    padding:.1rem .45rem; border-radius:999px; font-size:.75rem;
+  }
+  .sep{ opacity:.4; }
+  .empty{ color:#aab2bd; font-size:.85rem; padding:.3rem .2rem; }
+
+  .dragging{ opacity:.85; transform: rotate(.2deg); }
+</style>
+
+<script>
+  let draggedId = null;
+
+  const statusToBorder = {
+    pendente:  "border-warning",
+    andamento: "border-primary",
+    concluida: "border-success",
+  };
+
+  function handleDragStart(ev) {
+    draggedId = ev.currentTarget.dataset.id;
+    ev.dataTransfer.setData("text/plain", draggedId);
+    ev.currentTarget.classList.add("dragging");
+  }
+
+  function handleDragEnd(ev) {
+    ev.currentTarget.classList.remove("dragging");
+  }
+
+  function handleDrop(ev) {
+    ev.preventDefault();
+    const targetCol = ev.currentTarget;
+    const novo = targetCol.dataset.status;  
+    const card = document.querySelector(`.task-card[data-id="${draggedId}"]`);
+    if (!card) return;
+
+    targetCol.appendChild(card);
+    card.classList.remove("dragging");
+
+    card.classList.remove("border-warning","border-primary","border-success");
+    card.classList.add(statusToBorder[novo]);
+
+    const url = `/api/tarefas/${draggedId}/status/`;
+    const form = new FormData();
+    form.append("novo", novo);
+    fetch(url, {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookie("csrftoken") },
+      body: form
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (!data.ok) { alert("Erro ao atualizar status."); return; }
+      document.getElementById("count-pendente").textContent  = data.counts.pendente;
+      document.getElementById("count-andamento").textContent = data.counts.andamento;
+      document.getElementById("count-concluida").textContent = data.counts.concluida;
+    })
+    .catch(() => alert("Falha na comunicação com o servidor."));
+  }
+
+  // CSRF helper
+  function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + "=")) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".kanban-col").forEach(col => {
+      col.addEventListener("dragenter", () => col.classList.add("dragover"));
+      col.addEventListener("dragleave", () => col.classList.remove("dragover"));
+      col.addEventListener("drop", () => col.classList.remove("dragover"));
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Excluir tarefa{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h3 class="mb-3">Excluir tarefa</h3>
+
+    <div class="alert alert-danger">
+      Tem certeza que deseja excluir a tarefa <strong>{{ object.titulo }}</strong>?
+      <br>Esta ação não pode ser desfeita.
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="d-flex gap-2">
+        <button class="btn btn-danger" type="submit">Sim, excluir</button>
+        <a class="btn btn-outline-light" href="{% url 'task_list' %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

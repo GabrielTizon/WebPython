@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Dashboard</h3>
+<div class="row g-3">
+  {% for k,v in contagens.items %}
+  <div class="col-6 col-md-3">
+    <div class="card bg-secondary">
+      <div class="card-body text-center">
+        <div class="fs-6 text-uppercase">{{ k }}</div>
+        <div class="fs-2 fw-bold">{{ v }}</div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-4">
+  <h5>Suas últimas tarefas</h5>
+  <a class="btn btn-sm btn-success" href="{% url 'task_create' %}">+ Nova tarefa</a>
+</div>
+<ul class="list-group mt-2">
+  {% for t in tarefas %}
+  <li class="list-group-item bg-dark text-light d-flex justify-content-between">
+    <span>{{ t.titulo }} — <small>{{ t.get_status_display }}</small></span>
+    <span>
+      <a class="btn btn-sm btn-outline-light" href="{% url 'task_update' t.pk %}">Editar</a>
+      <a class="btn btn-sm btn-outline-info" href="{% url 'task_status' t.pk 'concluida' %}">Concluir</a>
+    </span>
+  </li>
+  {% empty %}
+  <li class="list-group-item bg-dark text-light">Sem tarefas ainda.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
